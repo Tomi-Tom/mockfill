@@ -1,6 +1,6 @@
 {
   "name": "mockfill",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "description": "Remplit n'importe quel formulaire web avec des donn\u00e9es fictives r\u00e9alistes, en un clic. Chrome MV3, local, sans tracking.",
   "type": "module",

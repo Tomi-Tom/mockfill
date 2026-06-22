@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { JSDOM } from 'jsdom'
 import { classifyField } from './fields.js'
 import { generateProfile, makeRng } from './data.js'
-import { fillDocument, valueForCategory, chooseSelectOption } from './fill.js'
+import { fillDocument, valueForCategory, chooseSelectOption, randomInRange, chooseRadioIndex } from './fill.js'
 import {
   availableLocales, canUseLocale, effectiveLocale, FREE_LOCALES, PREMIUM_LOCALES,
 } from './gating.js'
@@ -91,6 +91,68 @@ describe('fillDocument', () => {
     const { filled } = fillDocument(doc, { seed: 1 })
     expect(filled).toBe(0)
     expect(doc.querySelector('#s').value).toBe('')
+  })
+})
+
+describe('fillDocument — checkbox / radio / range', () => {
+  it('ticks one radio per group and exactly one', () => {
+    const html = `<form>
+      <input type="radio" name="plan" value="free">
+      <input type="radio" name="plan" value="pro">
+      <input type="radio" name="plan" value="team">
+    </form>`
+    const doc = new JSDOM(html).window.document
+    fillDocument(doc, { seed: 5 })
+    const checked = [...doc.querySelectorAll('input[name="plan"]')].filter((r) => r.checked)
+    expect(checked).toHaveLength(1)
+  })
+
+  it('sets a checkbox and a range, counting them as filled', () => {
+    const html = `<form>
+      <input type="checkbox" id="tos">
+      <input type="range" id="vol" min="0" max="10" step="2">
+    </form>`
+    const doc = new JSDOM(html).window.document
+    const { filled } = fillDocument(doc, { seed: 2 })
+    expect(filled).toBe(2)
+    const range = doc.querySelector('#vol')
+    const v = Number(range.value)
+    expect(v).toBeGreaterThanOrEqual(0)
+    expect(v).toBeLessThanOrEqual(10)
+    expect(v % 2).toBe(0) // honors step
+    expect(typeof doc.querySelector('#tos').checked).toBe('boolean')
+  })
+
+  it('skips disabled checkboxes and radios', () => {
+    const html = `<form>
+      <input type="checkbox" id="c" disabled>
+      <input type="radio" name="x" value="1" disabled>
+    </form>`
+    const doc = new JSDOM(html).window.document
+    const { filled } = fillDocument(doc, { seed: 1 })
+    expect(filled).toBe(0)
+  })
+})
+
+describe('randomInRange', () => {
+  it('stays within bounds and on a step', () => {
+    for (let s = 0; s < 20; s++) {
+      const v = randomInRange(10, 20, 5, makeRng(s + 1))
+      expect([10, 15, 20]).toContain(v)
+    }
+  })
+  it('returns min when range is degenerate', () => {
+    expect(randomInRange(5, 5, 1, makeRng(1))).toBe(5)
+    expect(randomInRange(10, 0, 1, makeRng(1))).toBe(10)
+  })
+})
+
+describe('chooseRadioIndex', () => {
+  it('returns an in-range index, or -1 when empty', () => {
+    expect(chooseRadioIndex(0, makeRng(1))).toBe(-1)
+    const i = chooseRadioIndex(3, makeRng(7))
+    expect(i).toBeGreaterThanOrEqual(0)
+    expect(i).toBeLessThan(3)
   })
 })
 
