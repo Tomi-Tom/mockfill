@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "MockFill — Fill forms with realistic fake data",
-  "version": "0.1.0",
+  "name": "MockFill \u2014 Fill forms with realistic fake data",
+  "version": "0.1.1",
   "description": "Fill any web form with realistic fake data in one click. Local, minimal permissions, zero tracking.",
   "permissions": [
     "activeTab",
@@ -10,7 +10,7 @@
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "MockFill — fill this form",
+    "default_title": "MockFill \u2014 fill this form",
     "default_icon": {
       "16": "icons/icon-16.png",
       "48": "icons/icon-48.png",

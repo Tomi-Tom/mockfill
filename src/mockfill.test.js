@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { JSDOM } from 'jsdom'
 import { classifyField } from './fields.js'
 import { generateProfile, makeRng } from './data.js'
-import { fillDocument, valueForCategory } from './fill.js'
+import { fillDocument, valueForCategory, chooseSelectOption } from './fill.js'
 import {
   availableLocales, canUseLocale, effectiveLocale, FREE_LOCALES, PREMIUM_LOCALES,
 } from './gating.js'
@@ -68,6 +68,54 @@ describe('fillDocument', () => {
     doc.querySelector('#x').addEventListener('input', () => fired++)
     fillDocument(doc, { seed: 1 })
     expect(fired).toBe(1)
+  })
+
+  it('selects a real <select> option (not the placeholder) and counts it', () => {
+    const html = `<form>
+      <select id="country">
+        <option value="">Choose a country…</option>
+        <option value="fr">France</option>
+        <option value="us">United States</option>
+      </select>
+    </form>`
+    const doc = new JSDOM(html).window.document
+    const { filled } = fillDocument(doc, { seed: 3 })
+    expect(filled).toBe(1)
+    const val = doc.querySelector('#country').value
+    expect(['fr', 'us']).toContain(val)
+    expect(val).not.toBe('')
+  })
+
+  it('leaves a select with only a placeholder untouched', () => {
+    const doc = new JSDOM('<select id="s"><option value="">Select…</option></select>').window.document
+    const { filled } = fillDocument(doc, { seed: 1 })
+    expect(filled).toBe(0)
+    expect(doc.querySelector('#s').value).toBe('')
+  })
+})
+
+describe('chooseSelectOption', () => {
+  it('skips the placeholder when real options exist', () => {
+    const v = chooseSelectOption(
+      [{ value: '', text: 'Choose…' }, { value: 'm', text: 'Male' }, { value: 'f', text: 'Female' }],
+      makeRng(2),
+    )
+    expect(['m', 'f']).toContain(v)
+  })
+  it('ignores disabled options', () => {
+    const v = chooseSelectOption(
+      [{ value: 'x', text: 'X', disabled: true }, { value: 'y', text: 'Y' }],
+      makeRng(1),
+    )
+    expect(v).toBe('y')
+  })
+  it('returns null when nothing is selectable', () => {
+    expect(chooseSelectOption([{ value: '', text: 'Pick one' }], makeRng(1))).toBeNull()
+    expect(chooseSelectOption([], makeRng(1))).toBeNull()
+  })
+  it('is deterministic for a given seed', () => {
+    const opts = [{ value: 'a', text: 'A' }, { value: 'b', text: 'B' }, { value: 'c', text: 'C' }]
+    expect(chooseSelectOption(opts, makeRng(9))).toBe(chooseSelectOption(opts, makeRng(9)))
   })
 })
 

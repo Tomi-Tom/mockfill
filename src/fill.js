@@ -8,6 +8,24 @@ export function valueForCategory(category, profile) {
 
 const FILLABLE_TYPES = new Set(['', 'text', 'email', 'tel', 'url', 'number', 'date', 'password', 'search'])
 
+// Options whose label is just a prompt, not a real choice.
+const PLACEHOLDER_OPTION = /^(\s*|-+|\.{2,}|select\b.*|choose\b.*|choisir.*|please select.*|pick one.*|n\/?a)$/i
+
+/**
+ * Pick a plausible option value for a <select>.
+ * You can't type into a <select>, so we choose one of its real options,
+ * skipping the usual "Choose…" placeholder when other options exist.
+ * @param {{ value: string, text?: string, disabled?: boolean }[]} options
+ * @returns {string|null} the chosen value, or null if nothing is selectable
+ */
+export function chooseSelectOption(options, rng = makeRng(1)) {
+  const usable = options.filter((o) => !o.disabled && o.value !== '')
+  const real = usable.filter((o) => !PLACEHOLDER_OPTION.test((o.text || '').trim()))
+  const pool = real.length ? real : usable
+  if (pool.length === 0) return null
+  return pool[Math.floor(rng() * pool.length)].value
+}
+
 function isFillable(el) {
   const tag = (el.tagName || '').toLowerCase()
   if (tag === 'textarea') return true
@@ -46,6 +64,22 @@ export function fillDocument(doc, opts = {}) {
     })
     el.value = valueForCategory(category, profile)
     // Notify frameworks (React/Vue) listening for input/change.
+    el.dispatchEvent?.(new (doc.defaultView?.Event || Event)('input', { bubbles: true }))
+    el.dispatchEvent?.(new (doc.defaultView?.Event || Event)('change', { bubbles: true }))
+    filled++
+  })
+
+  // <select>: choose a real option instead of leaving the default placeholder.
+  doc.querySelectorAll('select').forEach((el) => {
+    if (el.disabled) return
+    const options = [...(el.options || [])].map((o) => ({
+      value: o.value,
+      text: o.textContent || '',
+      disabled: o.disabled,
+    }))
+    const choice = chooseSelectOption(options, rng)
+    if (choice == null) return
+    el.value = choice
     el.dispatchEvent?.(new (doc.defaultView?.Event || Event)('input', { bubbles: true }))
     el.dispatchEvent?.(new (doc.defaultView?.Event || Event)('change', { bubbles: true }))
     filled++
