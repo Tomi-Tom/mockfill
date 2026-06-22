@@ -13,20 +13,29 @@ cohérent** — l'email et le site web découlent du nom, le téléphone est au 
 2. **Charger l'extension non empaquetée** → choisir le dossier `code/`
 3. Ouvrir n'importe quel formulaire → cliquer l'icône MockFill → **Remplir le formulaire**
 
+## Raccourci clavier
+
+Remplir le formulaire de l'onglet actif **sans ouvrir le popup** : `Alt+Shift+F`
+(par défaut, modifiable dans `chrome://extensions/shortcuts`). Le raccourci réutilise
+exactement la même logique de remplissage que le popup (`inject.js` → `src/fill.js`).
+
 ## Freemium
 
-| Gratuit (pleinement utilisable) | Premium — 2,99 €/mois |
+| Gratuit (pleinement utilisable) | Pro — bientôt disponible |
 |---|---|
 | Remplissage illimité, tous les formulaires | Profils 🇩🇪 🇪🇸 🇮🇹 🇬🇧 |
 | Jeux de données 🇫🇷 France & 🇺🇸 US | Presets pro : cartes de test, société, finance |
 | Détection de champs + données cohérentes | Enregistrer & réutiliser des profils |
 | | Export du profil en JSON / CSV |
 
+> Aucun paiement ni compte aujourd'hui : tout ce qui est listé à gauche est et reste gratuit.
+
 ## Architecture
 
 ```
-manifest.json        # MV3, permissions: activeTab, scripting, storage
-popup.html / popup.js# UI : sélection locale, bouton remplir, upsell premium
+manifest.json        # MV3, permissions: activeTab, scripting, storage ; commande clavier
+background.js        # service worker : commande clavier → remplit l'onglet actif
+popup.html / popup.js# UI : sélection locale, bouton remplir, bloc « Pro — bientôt »
 inject.js            # injecté à la demande ; importe dynamiquement src/fill.js
 src/
   fields.js          # classification de champ (pure, testée)
@@ -43,7 +52,7 @@ entre le runtime de l'extension et les tests.
 
 ```bash
 pnpm install
-pnpm test     # 14 tests (classification, génération, remplissage jsdom, freemium)
+pnpm test     # tests : classification, génération, remplissage jsdom, freemium, commande clavier
 ```
 
 ## Différenciation

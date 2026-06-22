@@ -59,9 +59,6 @@ async function doFill() {
 }
 
 $('fill').addEventListener('click', doFill)
-$('upsell').addEventListener('click', () => {
-  $('status').textContent = 'Premium coming soon — thanks for your interest!'
-})
 
 renderLocaleSelect()
 renderPremium()

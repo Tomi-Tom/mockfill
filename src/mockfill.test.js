@@ -6,6 +6,7 @@ import { fillDocument, valueForCategory, chooseSelectOption, randomInRange, choo
 import {
   availableLocales, canUseLocale, effectiveLocale, FREE_LOCALES, PREMIUM_LOCALES,
 } from './gating.js'
+import { fillTab, fillActiveTab, FILL_COMMAND } from '../background.js'
 
 describe('classifyField', () => {
   it('uses the input type as a strong signal', () => {
@@ -204,5 +205,71 @@ describe('gating (freemium)', () => {
   it('effectiveLocale never blocks a free user from filling', () => {
     expect(effectiveLocale('de', { premium: false })).toBe('fr')
     expect(effectiveLocale('us', { premium: false })).toBe('us')
+  })
+})
+
+describe('background keyboard-command fill', () => {
+  // Minimal in-memory chrome stub recording the calls the worker makes.
+  const NONE = Symbol('none')
+  function makeChromeStub({ tabs = [{ id: 42 }], lastFilled = 3 } = {}) {
+    const store = lastFilled === NONE ? {} : { lastFilled }
+    const calls = { exec: [], set: [], query: [] }
+    return {
+      calls,
+      api: {
+        tabs: {
+          query: async (q) => { calls.query.push(q); return tabs },
+        },
+        scripting: {
+          executeScript: async (arg) => { calls.exec.push(arg) },
+        },
+        storage: {
+          local: {
+            set: async (obj) => { calls.set.push(obj); Object.assign(store, obj) },
+            get: async (key) => ({ [key]: store[key] }),
+          },
+        },
+      },
+    }
+  }
+
+  it('exposes the command id used by the manifest', () => {
+    expect(FILL_COMMAND).toBe('fill-active-form')
+  })
+
+  it('fillTab injects the SHARED inject.js and returns the filled count', async () => {
+    const { api, calls } = makeChromeStub({ lastFilled: 5 })
+    const n = await fillTab(api, 42)
+    expect(n).toBe(5)
+    expect(calls.exec).toHaveLength(1)
+    expect(calls.exec[0].target.tabId).toBe(42)
+    expect(calls.exec[0].files).toEqual(['inject.js']) // reuse, no duplicated logic
+    // a fresh seed is written before injecting
+    expect(typeof calls.set[0].seed).toBe('number')
+  })
+
+  it('fillTab returns -1 for a missing tab id without injecting', async () => {
+    const { api, calls } = makeChromeStub()
+    expect(await fillTab(api, null)).toBe(-1)
+    expect(calls.exec).toHaveLength(0)
+  })
+
+  it('fillTab returns -1 when storage has no numeric count', async () => {
+    const { api } = makeChromeStub({ lastFilled: NONE })
+    expect(await fillTab(api, 42)).toBe(-1)
+  })
+
+  it('fillActiveTab resolves the active tab and fills it', async () => {
+    const { api, calls } = makeChromeStub({ tabs: [{ id: 7 }], lastFilled: 2 })
+    const n = await fillActiveTab(api)
+    expect(n).toBe(2)
+    expect(calls.query[0]).toEqual({ active: true, currentWindow: true })
+    expect(calls.exec[0].target.tabId).toBe(7)
+  })
+
+  it('fillActiveTab returns -1 when there is no active tab', async () => {
+    const { api, calls } = makeChromeStub({ tabs: [] })
+    expect(await fillActiveTab(api)).toBe(-1)
+    expect(calls.exec).toHaveLength(0)
   })
 })
