@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>MockFill</title>
+    <style>
+      :root { color-scheme: light; }
+      * { box-sizing: border-box; }
+      body { width: 320px; margin: 0; padding: 16px; color: #0f172a;
+        font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+      header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+      .logo { width: 36px; height: 36px; border-radius: 10px; flex: none; color: #fff;
+        background: linear-gradient(135deg, #0ea5e9, #6366f1); display: flex; align-items: center; justify-content: center; }
+      h1 { font-size: 15px; margin: 0; font-weight: 700; }
+      .sub { font-size: 11px; color: #94a3b8; }
+      label.row { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 6px; }
+      select { width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 13px;
+        background: #fff; margin-bottom: 12px; }
+      select option:disabled { color: #cbd5e1; }
+      button.primary { width: 100%; border: 0; border-radius: 10px; padding: 12px; cursor: pointer;
+        background: #6366f1; color: #fff; font-size: 14px; font-weight: 600; }
+      button.primary:hover { background: #4f46e5; }
+      .status { margin-top: 10px; min-height: 16px; font-size: 12px; text-align: center; color: #059669; }
+      .premium { margin-top: 16px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px;
+        background: linear-gradient(180deg, #fafafa, #f8fafc); }
+      .premium-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+      .premium-title { font-size: 12px; font-weight: 700; color: #6366f1; letter-spacing: .03em; }
+      .pill { font-size: 10px; font-weight: 700; color: #6366f1; background: #eef2ff; border: 1px solid #c7d2fe;
+        border-radius: 999px; padding: 2px 7px; }
+      ul { list-style: none; margin: 0; padding: 0; }
+      li { display: flex; gap: 8px; align-items: center; font-size: 12px; color: #475569; padding: 3px 0; }
+      .lock { color: #94a3b8; flex: none; }
+      button.upsell { width: 100%; margin-top: 10px; border: 0; border-radius: 9px; padding: 9px; cursor: pointer;
+        background: #6366f1; color: #fff; font-size: 12px; font-weight: 600; }
+      footer { margin-top: 14px; text-align: center; font-size: 10px; color: #b8c0cc; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2" />
+          <path d="M9 20h6M12 4v16" />
+        </svg>
+      </div>
+      <div>
+        <h1>MockFill</h1>
+        <div class="sub">Forms filled in 1 click</div>
+      </div>
+    </header>
+
+    <label class="row" for="locale">Dataset</label>
+    <select id="locale"></select>
+
+    <button class="primary" id="fill">Fill the form</button>
+    <div class="status" id="status"></div>
+
+    <section class="premium">
+      <div class="premium-head">
+        <span class="premium-title">PREMIUM</span><span class="pill">Pro</span>
+      </div>
+      <ul id="premium-list"></ul>
+      <button class="upsell" id="upsell">Upgrade to Pro — €2.99/month</button>
+    </section>
+
+    <footer>Local · minimal permissions · zero tracking</footer>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
