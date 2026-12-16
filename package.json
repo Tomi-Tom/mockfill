@@ -2,13 +2,14 @@
   "name": "mockfill",
   "version": "0.3.0",
   "private": true,
-  "description": "Remplit n'importe quel formulaire web avec des donn\u00e9es fictives r\u00e9alistes, en un clic. Chrome MV3, local, sans tracking.",
+  "description": "Remplit n'importe quel formulaire web avec des données fictives réalistes, en un clic. Chrome MV3, local, sans tracking.",
   "type": "module",
   "scripts": {
     "test": "vitest run"
   },
   "devDependencies": {
     "jsdom": "^25.0.1",
-    "vitest": "^2.1.8"
+    "vite": "^7.3.8",
+    "vitest": "^5.1.2"
   }
 }
